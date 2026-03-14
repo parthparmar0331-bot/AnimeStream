@@ -1,0 +1,46 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "Epic fantasy anime landscape",
+      "imageUrl": "https://picsum.photos/seed/anime1/1920/1080",
+      "imageHint": "anime landscape"
+    },
+    {
+      "id": "anime-1",
+      "description": "Shonen action anime cover",
+      "imageUrl": "https://picsum.photos/seed/shonen/400/600",
+      "imageHint": "shonen anime"
+    },
+    {
+      "id": "anime-2",
+      "description": "Sci-fi anime cover",
+      "imageUrl": "https://picsum.photos/seed/scifi/400/600",
+      "imageHint": "sci-fi anime"
+    },
+    {
+      "id": "anime-3",
+      "description": "Slice of life anime cover",
+      "imageUrl": "https://picsum.photos/seed/slice/400/600",
+      "imageHint": "slice life"
+    },
+    {
+      "id": "anime-4",
+      "description": "Cyberpunk anime cover",
+      "imageUrl": "https://picsum.photos/seed/cyber/400/600",
+      "imageHint": "cyberpunk anime"
+    },
+    {
+      "id": "product-1",
+      "description": "Anime character figurine",
+      "imageUrl": "https://picsum.photos/seed/figure/500/500",
+      "imageHint": "anime figure"
+    },
+    {
+      "id": "product-2",
+      "description": "Anime themed hoodie",
+      "imageUrl": "https://picsum.photos/seed/hoodie/500/500",
+      "imageHint": "anime hoodie"
+    }
+  ]
+}
