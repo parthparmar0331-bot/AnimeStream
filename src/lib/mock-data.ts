@@ -17,7 +17,18 @@ export interface Product {
   name: string;
   price: number;
   image: string;
-  category: string;
+  category: 'Figures' | 'Apparel' | 'Collectibles' | 'Media';
+  description?: string;
+}
+
+export interface SubscriptionTier {
+  id: string;
+  name: string;
+  price: string;
+  period: string;
+  features: string[];
+  isPopular?: boolean;
+  color: string;
 }
 
 export const ANIME_DATA: Anime[] = [
@@ -89,15 +100,96 @@ export const SHOP_ITEMS: Product[] = [
     id: 'p1',
     name: 'Neon Odyssey Figurine',
     price: 59.99,
-    image: 'https://picsum.photos/seed/figure/500/500',
-    category: 'Figures'
+    image: 'https://picsum.photos/seed/figure1/500/500',
+    category: 'Figures',
+    description: '1/7 scale hand-painted Kaito figurine.'
   },
   {
     id: 'p2',
     name: 'Starlight Voyage Hoodie',
     price: 45.00,
-    image: 'https://picsum.photos/seed/hoodie/500/500',
-    category: 'Apparel'
+    image: 'https://picsum.photos/seed/hoodie1/500/500',
+    category: 'Apparel',
+    description: 'Premium cotton blend with custom embroidery.'
+  },
+  {
+    id: 'p3',
+    name: 'Cyberpunk Katana Replica',
+    price: 120.00,
+    image: 'https://picsum.photos/seed/sword/500/500',
+    category: 'Collectibles',
+    description: 'High-quality steel replica from Iron Valkyrie.'
+  },
+  {
+    id: 'p4',
+    name: 'Silent Echoes Vinyl',
+    price: 34.99,
+    image: 'https://picsum.photos/seed/vinyl/500/500',
+    category: 'Media',
+    description: 'Special edition purple marbled vinyl soundtrack.'
+  },
+  {
+    id: 'p5',
+    name: 'Anime Art Book 2024',
+    price: 29.99,
+    image: 'https://picsum.photos/seed/book/500/500',
+    category: 'Media',
+    description: 'Behind the scenes art from this year\'s top hits.'
+  },
+  {
+    id: 'p6',
+    name: 'Realm Emblem Cap',
+    price: 22.50,
+    image: 'https://picsum.photos/seed/cap/500/500',
+    category: 'Apparel',
+    description: 'Adjustable strap-back with embroidered logo.'
+  }
+];
+
+export const SUBSCRIPTION_TIERS: SubscriptionTier[] = [
+  {
+    id: 'free',
+    name: 'Fan',
+    price: '$0',
+    period: 'Forever',
+    features: [
+      'Watch with ads',
+      'Access to library',
+      '720p resolution',
+      'Single device'
+    ],
+    color: 'bg-secondary'
+  },
+  {
+    id: 'premium',
+    name: 'Mega Fan',
+    price: '$9.99',
+    period: 'per month',
+    features: [
+      'No ads',
+      'Unlimited library access',
+      'New episodes 1 hour after Japan',
+      'Offline viewing',
+      '1080p resolution',
+      'Stream on 4 devices'
+    ],
+    isPopular: true,
+    color: 'bg-primary'
+  },
+  {
+    id: 'ultimate',
+    name: 'Ultimate Fan',
+    price: '$14.99',
+    period: 'per month',
+    features: [
+      'Everything in Mega Fan',
+      '15% off in the Shop',
+      'Exclusive annual swag bag',
+      'Early access to events',
+      '4K Ultra HD resolution',
+      'Stream on 6 devices'
+    ],
+    color: 'bg-accent'
   }
 ];
 
