@@ -5,7 +5,7 @@ import { RecommendationSection } from '@/components/ai/RecommendationSection';
 
 export default function Home() {
   const trending = ANIME_DATA;
-  const popular = [...ANIME_DATA].reverse();
+  const popular = [...ANIME_DATA].sort((a, b) => b.views - a.views);
   const movies = ANIME_DATA.filter(a => a.type === 'Movie');
   const series = ANIME_DATA.filter(a => a.type === 'Series');
 
@@ -14,12 +14,13 @@ export default function Home() {
       <Hero />
       
       <div className="relative -mt-24 z-20 flex flex-col gap-8 pb-12">
-        <AnimeCarousel title="Trending Now" items={trending} />
+        <AnimeCarousel title="Most Watched" items={popular} />
         
         <div className="px-6 md:px-12">
           <RecommendationSection />
         </div>
 
+        <AnimeCarousel title="Trending Now" items={trending} />
         <AnimeCarousel title="New Seasons" items={series} />
         <AnimeCarousel title="Popular Movies" items={movies} />
         <AnimeCarousel title="Watch for Free" items={ANIME_DATA.filter(a => !a.isPremium)} />

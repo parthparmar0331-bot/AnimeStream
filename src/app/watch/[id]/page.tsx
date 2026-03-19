@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ArrowLeft, Settings, Maximize, Volume2, Subtitles, Layers, SkipForward, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ANIME_DATA } from '@/lib/mock-data';
@@ -17,15 +17,25 @@ import {
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function WatchPage() {
   const { id } = useParams();
   const router = useRouter();
-  const anime = ANIME_DATA.find(a => a.id === id) || ANIME_DATA[0];
+  const anime = useMemo(() => ANIME_DATA.find(a => a.id === id) || ANIME_DATA[0], [id]);
 
   const [quality, setQuality] = useState("1080p60");
-  const [language, setLanguage] = useState("Japanese");
-  const [subtitle, setSubtitle] = useState("English");
+  const [language, setLanguage] = useState(anime.audioLanguages[0] || "Japanese");
+  const [subtitle, setSubtitle] = useState(anime.subtitleLanguages[0] || "English");
+  const [selectedSeasonIdx, setSelectedSeasonIdx] = useState(0);
+
+  const currentSeason = anime.seasons[selectedSeasonIdx] || anime.seasons[0];
 
   return (
     <div className="bg-black min-h-screen flex flex-col pt-20">
@@ -37,7 +47,7 @@ export default function WatchPage() {
           </Button>
           <div>
             <h1 className="text-white font-bold font-headline text-lg">{anime.title}</h1>
-            <p className="text-xs text-muted-foreground">Season 1 • Episode 12: The Final Stand</p>
+            <p className="text-xs text-muted-foreground">{currentSeason.title} • Episode 1</p>
           </div>
         </div>
         <Button variant="ghost" size="icon" className="text-white">
@@ -49,7 +59,7 @@ export default function WatchPage() {
       <div className="flex-1 relative group bg-black flex items-center justify-center overflow-hidden">
         <div className="relative w-full aspect-video max-h-[75vh]">
           <Image 
-            src="https://picsum.photos/seed/anime1/1920/1080"
+            src={anime.coverImage}
             alt="Video Preview"
             fill
             className="object-contain opacity-60"
@@ -116,14 +126,16 @@ export default function WatchPage() {
                   <DropdownMenuContent className="glass-panel">
                     <DropdownMenuLabel>Audio Language</DropdownMenuLabel>
                     <DropdownMenuRadioGroup value={language} onValueChange={setLanguage}>
-                      <DropdownMenuRadioItem value="Japanese">Japanese (Original)</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="English">English Dub</DropdownMenuRadioItem>
+                      {anime.audioLanguages.map(lang => (
+                        <DropdownMenuRadioItem key={lang} value={lang}>{lang}</DropdownMenuRadioItem>
+                      ))}
                     </DropdownMenuRadioGroup>
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel>Subtitles</DropdownMenuLabel>
                     <DropdownMenuRadioGroup value={subtitle} onValueChange={setSubtitle}>
-                      <DropdownMenuRadioItem value="English">English</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="Spanish">Spanish</DropdownMenuRadioItem>
+                      {anime.subtitleLanguages.map(lang => (
+                        <DropdownMenuRadioItem key={lang} value={lang}>{lang}</DropdownMenuRadioItem>
+                      ))}
                       <DropdownMenuRadioItem value="None">Off</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                   </DropdownMenuContent>
@@ -145,25 +157,45 @@ export default function WatchPage() {
       <div className="bg-background border-t py-12 px-6 md:px-12">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-12">
           <div className="flex-1 space-y-6">
-             <div className="flex items-center gap-3">
-               <h2 className="text-2xl font-bold font-headline text-white">Episode Selection</h2>
-               <Badge className="bg-secondary border-white/10">SEASON 1</Badge>
+             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+               <div className="flex items-center gap-3">
+                 <h2 className="text-2xl font-bold font-headline text-white">Episode Selection</h2>
+                 <Badge className="bg-secondary border-white/10">SEASON {currentSeason.number}</Badge>
+               </div>
+               
+               {anime.seasons.length > 1 && (
+                 <Select 
+                   value={selectedSeasonIdx.toString()} 
+                   onValueChange={(val) => setSelectedSeasonIdx(parseInt(val))}
+                 >
+                   <SelectTrigger className="w-[180px] bg-secondary border-white/10">
+                     <SelectValue placeholder="Select Season" />
+                   </SelectTrigger>
+                   <SelectContent className="glass-panel">
+                     {anime.seasons.map((season, idx) => (
+                       <SelectItem key={idx} value={idx.toString()}>
+                         {season.title}
+                       </SelectItem>
+                     ))}
+                   </SelectContent>
+                 </Select>
+               )}
              </div>
+
              <div className="grid grid-cols-1 gap-3">
-               {[1, 2, 3, 4, 5].map((ep) => (
-                 <div key={ep} className={cn(
+               {currentSeason.episodes.map((ep) => (
+                 <div key={ep.number} className={cn(
                    "flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-all hover:bg-secondary/50",
-                   ep === 12 ? "bg-primary/10 border-primary" : "bg-card border-white/5"
+                   "bg-card border-white/5"
                  )}>
                    <div className="w-24 h-14 bg-secondary rounded overflow-hidden relative flex-shrink-0">
-                     <Image src={`https://picsum.photos/seed/ep${ep}/100/60`} alt={`Ep ${ep}`} fill className="object-cover" />
-                     <div className="absolute bottom-1 right-1 bg-black/80 text-[10px] px-1 rounded">24:00</div>
+                     <Image src={ep.thumbnail} alt={ep.title} fill className="object-cover" />
+                     <div className="absolute bottom-1 right-1 bg-black/80 text-[10px] px-1 rounded">{ep.duration}</div>
                    </div>
                    <div className="flex-1">
-                     <h4 className="text-sm font-bold text-white">Episode {ep}: Title of the chapter</h4>
-                     <p className="text-xs text-muted-foreground line-clamp-1">A short description of what happens in this episode.</p>
+                     <h4 className="text-sm font-bold text-white">{ep.title}</h4>
+                     <p className="text-xs text-muted-foreground line-clamp-1">{ep.description}</p>
                    </div>
-                   {ep < 12 && <Badge variant="secondary" className="bg-green-500/10 text-green-500 text-[10px]">WATCHED</Badge>}
                  </div>
                ))}
              </div>
@@ -179,9 +211,20 @@ export default function WatchPage() {
                  <Badge key={g} variant="outline" className="border-white/10 text-muted-foreground">{g}</Badge>
                ))}
              </div>
-             <div className="pt-4 border-t border-white/5">
-                <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-2">Director</p>
-                <p className="text-sm text-white">Hiroshi Yamamoto</p>
+             
+             <div className="pt-4 border-t border-white/5 space-y-4">
+                <div>
+                   <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-1">Languages</p>
+                   <p className="text-sm text-white">{anime.audioLanguages.join(", ")}</p>
+                </div>
+                <div>
+                   <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-1">Subtitles</p>
+                   <p className="text-sm text-white">{anime.subtitleLanguages.join(", ")}</p>
+                </div>
+                <div>
+                   <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-1">Stats</p>
+                   <p className="text-sm text-white">{(anime.views / 1000000).toFixed(1)}M Views</p>
+                </div>
              </div>
           </div>
         </div>

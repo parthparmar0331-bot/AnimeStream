@@ -1,3 +1,17 @@
+export interface Episode {
+  number: number;
+  title: string;
+  thumbnail: string;
+  duration: string;
+  description: string;
+}
+
+export interface Season {
+  number: number;
+  title: string;
+  episodes: Episode[];
+}
+
 export interface Anime {
   id: string;
   title: string;
@@ -10,6 +24,10 @@ export interface Anime {
   isPremium: boolean;
   isFreeForLimitedTime?: boolean;
   status: 'Airing' | 'Completed';
+  views: number;
+  audioLanguages: string[];
+  subtitleLanguages: string[];
+  seasons: Season[];
 }
 
 export interface Product {
@@ -31,6 +49,16 @@ export interface SubscriptionTier {
   color: string;
 }
 
+const generateEpisodes = (seasonNum: number, count: number): Episode[] => {
+  return Array.from({ length: count }, (_, i) => ({
+    number: i + 1,
+    title: `Episode ${i + 1}: The Journey Begins`,
+    thumbnail: `https://picsum.photos/seed/ep${seasonNum}-${i}/320/180`,
+    duration: '24:00',
+    description: 'A thrilling episode where the characters face their greatest fears and uncover ancient secrets.'
+  }));
+};
+
 export const ANIME_DATA: Anime[] = [
   {
     id: '1',
@@ -42,7 +70,14 @@ export const ANIME_DATA: Anime[] = [
     rating: 'PG-13',
     releaseYear: 2024,
     isPremium: false,
-    status: 'Airing'
+    status: 'Airing',
+    views: 1250000,
+    audioLanguages: ['Japanese', 'English', 'Spanish', 'German', 'French'],
+    subtitleLanguages: ['English', 'Spanish', 'French', 'Portuguese', 'Italian'],
+    seasons: [
+      { number: 1, title: 'Season 1: Awakening', episodes: generateEpisodes(1, 12) },
+      { number: 2, title: 'Season 2: Retribution', episodes: generateEpisodes(2, 12) }
+    ]
   },
   {
     id: '2',
@@ -54,7 +89,13 @@ export const ANIME_DATA: Anime[] = [
     rating: 'R-17',
     releaseYear: 2023,
     isPremium: true,
-    status: 'Completed'
+    status: 'Completed',
+    views: 890000,
+    audioLanguages: ['Japanese', 'English'],
+    subtitleLanguages: ['English', 'Spanish'],
+    seasons: [
+      { number: 1, title: 'Season 1', episodes: generateEpisodes(1, 24) }
+    ]
   },
   {
     id: '3',
@@ -66,7 +107,13 @@ export const ANIME_DATA: Anime[] = [
     rating: 'G',
     releaseYear: 2024,
     isPremium: true,
-    status: 'Completed'
+    status: 'Completed',
+    views: 2100000,
+    audioLanguages: ['Japanese', 'English', 'Spanish', 'French'],
+    subtitleLanguages: ['English', 'Spanish', 'French', 'Chinese'],
+    seasons: [
+      { number: 1, title: 'Movie', episodes: generateEpisodes(1, 1) }
+    ]
   },
   {
     id: '4',
@@ -79,7 +126,13 @@ export const ANIME_DATA: Anime[] = [
     releaseYear: 2024,
     isPremium: false,
     isFreeForLimitedTime: true,
-    status: 'Airing'
+    status: 'Airing',
+    views: 540000,
+    audioLanguages: ['Japanese', 'English'],
+    subtitleLanguages: ['English', 'Spanish', 'Portuguese'],
+    seasons: [
+      { number: 1, title: 'Season 1', episodes: generateEpisodes(1, 12) }
+    ]
   },
   {
     id: '5',
@@ -91,7 +144,13 @@ export const ANIME_DATA: Anime[] = [
     rating: 'PG-13',
     releaseYear: 2024,
     isPremium: true,
-    status: 'Airing'
+    status: 'Airing',
+    views: 1800000,
+    audioLanguages: ['Japanese', 'English', 'Spanish'],
+    subtitleLanguages: ['English', 'Spanish', 'French'],
+    seasons: [
+      { number: 1, title: 'Initial Deployment', episodes: generateEpisodes(1, 13) }
+    ]
   }
 ];
 
