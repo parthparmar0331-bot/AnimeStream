@@ -28,17 +28,26 @@ const AnimeRecommendationOutputSchema = z.object({
 });
 export type AnimeRecommendationOutput = z.infer<typeof AnimeRecommendationOutputSchema>;
 
+const FALLBACK_RECOMMENDATIONS: AnimeRecommendationOutput = {
+  recommendations: [
+    { title: 'Cyberpunk Edgerunners', description: 'In a dystopia riddled with corruption and cybernetic implants, a talented but reckless street kid strives to become an edgerunner.' },
+    { title: 'Psycho-Pass', description: 'A gripping psychological thriller set in a future where crime is detected before it happens.' },
+    { title: 'Ghost in the Shell', description: 'A classic sci-fi masterpiece exploring the boundary between humanity and technology.' }
+  ]
+};
+
 /**
  * Wrapper function for the anime recommendation flow with built-in retry logic
- * for handling API quota limits (429 errors).
+ * and a graceful fallback for handling API quota limits.
  */
 export async function animeRecommendation(input: AnimeRecommendationInput): Promise<AnimeRecommendationOutput> {
-  const maxRetries = 3;
+  const maxRetries = 2;
   let attempt = 0;
 
   while (attempt <= maxRetries) {
     try {
-      return await animeRecommendationFlow(input);
+      const result = await animeRecommendationFlow(input);
+      return result;
     } catch (error: any) {
       const errorMessage = error.message || '';
       const isQuotaError = 
@@ -49,19 +58,18 @@ export async function animeRecommendation(input: AnimeRecommendationInput): Prom
       
       if (isQuotaError && attempt < maxRetries) {
         attempt++;
-        // Exponential backoff: 2s, 4s, 8s
         const delay = Math.pow(2, attempt) * 1000;
         await new Promise(resolve => setTimeout(resolve, delay));
         continue;
       }
-      // If it's not a quota error or we've exhausted retries, throw a user-friendly message
-      if (isQuotaError) {
-        throw new Error('AI recommendations are currently at peak capacity. Please try again in a few seconds.');
-      }
-      throw error;
+      
+      // If we reach here, we either hit a non-quota error or ran out of retries.
+      // Return a fallback instead of throwing to prevent UI breakage.
+      console.warn("AI Recommendations failing, using fallback data.");
+      return FALLBACK_RECOMMENDATIONS;
     }
   }
-  throw new Error('Failed to generate recommendations after several attempts.');
+  return FALLBACK_RECOMMENDATIONS;
 }
 
 const prompt = ai.definePrompt({
