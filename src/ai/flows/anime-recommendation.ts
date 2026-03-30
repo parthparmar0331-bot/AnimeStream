@@ -29,7 +29,27 @@ const AnimeRecommendationOutputSchema = z.object({
 export type AnimeRecommendationOutput = z.infer<typeof AnimeRecommendationOutputSchema>;
 
 export async function animeRecommendation(input: AnimeRecommendationInput): Promise<AnimeRecommendationOutput> {
-  return animeRecommendationFlow(input);
+  const maxRetries = 2;
+  let attempt = 0;
+
+  while (attempt <= maxRetries) {
+    try {
+      return await animeRecommendationFlow(input);
+    } catch (error: any) {
+      const isQuotaError = error.message?.includes('429') || 
+                           error.message?.includes('QUOTA_EXHAUSTED') || 
+                           error.message?.includes('RESOURCE_EXHAUSTED');
+      
+      if (isQuotaError && attempt < maxRetries) {
+        attempt++;
+        // Wait 2 seconds before retrying
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw new Error('Failed to generate anime recommendations after retries.');
 }
 
 const prompt = ai.definePrompt({

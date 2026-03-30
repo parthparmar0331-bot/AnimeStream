@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState, useMemo } from 'react';
-import { ArrowLeft, Settings, Maximize, Volume2, Subtitles, Layers, SkipForward, Info } from 'lucide-react';
+import { ArrowLeft, Settings, Maximize, Volume2, Subtitles, Layers, SkipForward, Info, PlayCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ANIME_DATA } from '@/lib/mock-data';
 import {
@@ -160,7 +160,7 @@ export default function WatchPage() {
              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                <div className="flex items-center gap-3">
                  <h2 className="text-2xl font-bold font-headline text-white">Episode Selection</h2>
-                 <Badge className="bg-secondary border-white/10">SEASON {currentSeason.number}</Badge>
+                 <Badge className="bg-secondary border-white/10 uppercase tracking-widest px-3">SEASON {currentSeason.number}</Badge>
                </div>
                
                {anime.seasons.length > 1 && (
@@ -196,6 +196,9 @@ export default function WatchPage() {
                      <h4 className="text-sm font-bold text-white">{ep.title}</h4>
                      <p className="text-xs text-muted-foreground line-clamp-1">{ep.description}</p>
                    </div>
+                   <Button variant="ghost" size="icon" className="text-primary opacity-0 hover:opacity-100 group-hover:opacity-100 transition-opacity">
+                      <PlayCircle className="w-6 h-6" />
+                   </Button>
                  </div>
                ))}
              </div>
