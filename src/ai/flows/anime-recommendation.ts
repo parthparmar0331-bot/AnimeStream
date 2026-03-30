@@ -28,28 +28,40 @@ const AnimeRecommendationOutputSchema = z.object({
 });
 export type AnimeRecommendationOutput = z.infer<typeof AnimeRecommendationOutputSchema>;
 
+/**
+ * Wrapper function for the anime recommendation flow with built-in retry logic
+ * for handling API quota limits (429 errors).
+ */
 export async function animeRecommendation(input: AnimeRecommendationInput): Promise<AnimeRecommendationOutput> {
-  const maxRetries = 2;
+  const maxRetries = 3;
   let attempt = 0;
 
   while (attempt <= maxRetries) {
     try {
       return await animeRecommendationFlow(input);
     } catch (error: any) {
-      const isQuotaError = error.message?.includes('429') || 
-                           error.message?.includes('QUOTA_EXHAUSTED') || 
-                           error.message?.includes('RESOURCE_EXHAUSTED');
+      const errorMessage = error.message || '';
+      const isQuotaError = 
+        errorMessage.includes('429') || 
+        errorMessage.includes('RESOURCE_EXHAUSTED') || 
+        errorMessage.includes('QUOTA_EXHAUSTED') ||
+        error.status === 429;
       
       if (isQuotaError && attempt < maxRetries) {
         attempt++;
-        // Wait 2 seconds before retrying
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        // Exponential backoff: 2s, 4s, 8s
+        const delay = Math.pow(2, attempt) * 1000;
+        await new Promise(resolve => setTimeout(resolve, delay));
         continue;
+      }
+      // If it's not a quota error or we've exhausted retries, throw a user-friendly message
+      if (isQuotaError) {
+        throw new Error('AI recommendations are currently at peak capacity. Please try again in a few seconds.');
       }
       throw error;
     }
   }
-  throw new Error('Failed to generate anime recommendations after retries.');
+  throw new Error('Failed to generate recommendations after several attempts.');
 }
 
 const prompt = ai.definePrompt({
@@ -78,7 +90,7 @@ const animeRecommendationFlow = ai.defineFlow(
   async input => {
     const {output} = await prompt(input);
     if (!output) {
-      throw new Error('Failed to generate anime recommendations.');
+      throw new Error('No recommendations were generated.');
     }
     return output;
   }
