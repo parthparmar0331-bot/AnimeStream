@@ -1,8 +1,8 @@
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
-import { useState, useMemo } from 'react';
-import { ArrowLeft, Settings, Maximize, Volume2, Subtitles, Layers, SkipForward, Info, PlayCircle } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { ArrowLeft, Settings, Maximize, Volume2, Subtitles, Layers, SkipForward, Info, PlayCircle, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ANIME_DATA } from '@/lib/mock-data';
 import {
@@ -24,10 +24,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToast } from '@/hooks/use-toast';
 
 export default function WatchPage() {
   const { id } = useParams();
   const router = useRouter();
+  const { toast } = useToast();
   const anime = useMemo(() => ANIME_DATA.find(a => a.id === id) || ANIME_DATA[0], [id]);
 
   const [quality, setQuality] = useState("1080p60");
@@ -36,6 +38,16 @@ export default function WatchPage() {
   const [selectedSeasonIdx, setSelectedSeasonIdx] = useState(0);
 
   const currentSeason = anime.seasons[selectedSeasonIdx] || anime.seasons[0];
+
+  // Effect to simulate "auto-update" when language changes
+  useEffect(() => {
+    if (language !== anime.audioLanguages[0]) {
+      toast({
+        title: "Audio Track Switched",
+        description: `Now watching in ${language} Audio.`,
+      });
+    }
+  }, [language, anime.audioLanguages, toast]);
 
   return (
     <div className="bg-black min-h-screen flex flex-col pt-20">
@@ -50,9 +62,14 @@ export default function WatchPage() {
             <p className="text-xs text-muted-foreground">{currentSeason.title} • Episode 1</p>
           </div>
         </div>
-        <Button variant="ghost" size="icon" className="text-white">
-          <Info className="w-6 h-6" />
-        </Button>
+        <div className="flex items-center gap-2">
+          {anime.status === 'Airing' && (
+            <Badge className="bg-accent text-accent-foreground font-bold hidden sm:flex">AIRING NOW</Badge>
+          )}
+          <Button variant="ghost" size="icon" className="text-white">
+            <Info className="w-6 h-6" />
+          </Button>
+        </div>
       </div>
 
       {/* Video Container */}
@@ -97,6 +114,11 @@ export default function WatchPage() {
               </div>
 
               <div className="flex items-center gap-4">
+                {/* Audio Info */}
+                <Badge variant="outline" className="text-[10px] border-white/10 text-muted-foreground uppercase tracking-widest gap-1 hidden lg:flex">
+                  <Languages className="w-3 h-3" /> {language} Audio
+                </Badge>
+
                 {/* Quality */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -216,6 +238,12 @@ export default function WatchPage() {
              </div>
              
              <div className="pt-4 border-t border-white/5 space-y-4">
+                {anime.status === 'Airing' && (
+                  <div>
+                     <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-1">Airing Schedule</p>
+                     <p className="text-sm text-accent font-medium">{anime.airingDay}s @ {anime.airingTime}</p>
+                  </div>
+                )}
                 <div>
                    <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold mb-1">Languages</p>
                    <p className="text-sm text-white">{anime.audioLanguages.join(", ")}</p>

@@ -28,6 +28,8 @@ export interface Anime {
   audioLanguages: string[];
   subtitleLanguages: string[];
   seasons: Season[];
+  airingDay?: string;
+  airingTime?: string;
 }
 
 export interface Product {
@@ -71,6 +73,8 @@ export const ANIME_DATA: Anime[] = [
     releaseYear: 2024,
     isPremium: false,
     status: 'Airing',
+    airingDay: 'Monday',
+    airingTime: '10:00 PM JST',
     views: 1250000,
     audioLanguages: ['Japanese', 'English', 'Spanish', 'German', 'French'],
     subtitleLanguages: ['English', 'Spanish', 'French', 'Portuguese', 'Italian'],
@@ -127,6 +131,8 @@ export const ANIME_DATA: Anime[] = [
     isPremium: false,
     isFreeForLimitedTime: true,
     status: 'Airing',
+    airingDay: 'Friday',
+    airingTime: '6:30 PM JST',
     views: 540000,
     audioLanguages: ['Japanese', 'English'],
     subtitleLanguages: ['English', 'Spanish', 'Portuguese'],
@@ -145,6 +151,8 @@ export const ANIME_DATA: Anime[] = [
     releaseYear: 2024,
     isPremium: true,
     status: 'Airing',
+    airingDay: 'Sunday',
+    airingTime: '11:00 PM JST',
     views: 1800000,
     audioLanguages: ['Japanese', 'English', 'Spanish'],
     subtitleLanguages: ['English', 'Spanish', 'French'],
